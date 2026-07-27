@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">
+    My Reported Incidents
+</h2>
+
+
+<div class="card p-4">
+
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>
+Title
+</th>
+
+<th>
+Category
+</th>
+
+<th>
+Severity
+</th>
+
+<th>
+Status
+</th>
+
+<th>
+Date
+</th>
+
+<th>
+Action
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+{% for incident in incidents %}
+
+<tr>
+
+
+<td>
+{{ incident.title }}
+</td>
+
+
+<td>
+{{ incident.category }}
+</td>
+
+
+<td>
+{{ incident.severity }}
+</td>
+
+
+<td>
+
+{% if incident.status == "Open" %}
+
+<span class="badge bg-danger">
+Open
+</span>
+
+
+{% elif incident.status == "Resolved" %}
+
+<span class="badge bg-success">
+Resolved
+</span>
+
+
+{% elif incident.status == "Investigating" %}
+
+<span class="badge bg-warning">
+Investigating
+</span>
+
+
+{% else %}
+
+<span class="badge bg-secondary">
+{{ incident.status }}
+</span>
+
+
+{% endif %}
+
+</td>
+
+
+<td>
+{{ incident.created_at.strftime('%Y-%m-%d') }}
+</td>
+
+
+<td>
+
+
+<a href="{{ url_for('auth.incident_details', id=incident.id) }}"
+class="btn btn-sm btn-dark">
+
+View
+
+</a>
+
+
+
+<form method="POST"
+action="{{ url_for('auth.delete_incident', id=incident.id) }}"
+style="display:inline;">
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<button 
+type="submit"
+class="btn btn-sm btn-danger"
+onclick="return confirm('Are you sure you want to delete this incident?');">
+
+Delete
+
+</button>
+
+</form>
+
+
+</td>
+
+
+</tr>
+
+
+{% else %}
+
+
+<tr>
+
+<td colspan="6" class="text-center">
+
+No reported incidents found.
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+{% endblock %}

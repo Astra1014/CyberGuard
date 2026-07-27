@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<div class="incident-details-card">
+
+
+    <div class="incident-header">
+
+        <h2>
+            {{ incident.title }}
+        </h2>
+
+
+        <div class="incident-tags">
+
+
+            {% if incident.severity == "Critical" %}
+
+            <span class="severity-critical">
+                🔴 Critical
+            </span>
+
+
+            {% elif incident.severity == "High" %}
+
+            <span class="severity-high">
+                🟠 High
+            </span>
+
+
+            {% elif incident.severity == "Medium" %}
+
+            <span class="severity-medium">
+                🟡 Medium
+            </span>
+
+
+            {% else %}
+
+            <span class="severity-low">
+                🟢 Low
+            </span>
+
+
+            {% endif %}
+
+
+
+            {% if incident.status == "Open" %}
+
+            <span class="status-open">
+                Open
+            </span>
+
+
+            {% elif incident.status == "Resolved" %}
+
+            <span class="status-resolved">
+                Resolved
+            </span>
+
+
+            {% else %}
+
+            <span class="status-investigating">
+                {{ incident.status }}
+            </span>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <hr>
+
+
+
+    <div class="incident-info">
+
+
+        <p>
+            <strong>Category:</strong>
+            {{ incident.category }}
+        </p>
+
+
+
+        <p>
+            <strong>Reporter:</strong>
+            {{ incident.reporter.fullname }}
+        </p>
+
+
+
+        <p>
+            <strong>Description:</strong>
+        </p>
+
+
+        <div class="description-box">
+
+            {{ incident.description }}
+
+        </div>
+
+
+
+    </div>
+
+
+
+
+    <div class="incident-evidence">
+
+
+        <h4>
+            Evidence
+        </h4>
+
+
+
+        {% if incident.evidence %}
+
+
+        <a href="{{ url_for('uploaded_file', filename=incident.evidence) }}"
+           target="_blank"
+           class="btn btn-outline-dark">
+
+            📎 View Evidence
+
+        </a>
+
+
+        {% else %}
+
+
+        <p>
+            No evidence attached.
+        </p>
+
+
+        {% endif %}
+
+
+
+    </div>
+
+
+
+
+    <div class="incident-footer">
+
+
+        <p>
+
+            <strong>
+                Reported:
+            </strong>
+
+            {{ incident.created_at.strftime('%Y-%m-%d %H:%M') }}
+
+        </p>
+
+
+
+        <a href="{{ url_for('auth.my_incidents') }}"
+           class="btn btn-dark">
+
+            ← Back to Incidents
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+   <a href="{{ url_for('auth.dashboard') }}"
+      class="btn btn-dark mt-3">
+
+      ← Back to Dashboard
+
+    </a>
+
+{% endblock %}

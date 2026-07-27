@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CyberGuard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body class="app-bg">
+
+
+<nav class="cyber-navbar">
+
+    <div class="navbar-content">
+
+
+        <a class="navbar-brand" href="#">
+            🛡 CyberGuard
+        </a>
+
+
+
+        {% if session.get("user_id") %}
+
+
+    <div class="navbar-user">
+
+       {% if session.get("role","").lower() == "admin" %}
+
+           <a href="{{ url_for('auth.admin') }}"
+              class="btn btn-outline-light btn-sm me-2">
+               Admin Dashboard
+           </a>
+
+       {% else %}
+
+          <a href="{{ url_for('auth.dashboard') }}"
+             class="btn btn-outline-light btn-sm me-2">
+              Dashboard
+          </a>
+
+
+          <a href="{{ url_for('auth.my_incidents') }}"
+             class="btn btn-outline-light btn-sm me-2">
+             My Reports
+          </a>
+
+       {% endif %}
+
+
+       <a href="{{ url_for('auth.profile') }}"
+          class="btn btn-outline-light btn-sm me-2">
+
+          Profile
+
+        </a>
+
+
+       <a href="{{ url_for('auth.logout') }}"
+          class="logout-btn">
+
+           Logout
+
+       </a>
+
+
+    </div>    
+
+
+        {% else %}
+
+
+        <div>
+
+
+            <a href="{{ url_for('auth.login') }}"
+               class="btn btn-outline-light btn-sm me-2">
+
+                Login
+
+            </a>
+
+
+            <a href="{{ url_for('auth.register') }}"
+               class="btn btn-primary btn-sm">
+
+                Register
+
+            </a>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+
+    </div>
+
+</nav>
+
+
+
+<div class="container mt-4">
+
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+{% if messages %}
+
+    {% for category, message in messages %}
+
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+
+
+            {% if category == "success" %}
+                ✅ {{ message }}
+
+            {% elif category == "danger" %}
+                ❌ {{ message }}
+
+            {% elif category == "warning" %}
+                ⚠️ {{ message }}
+
+            {% else %}
+                ℹ️ {{ message }}
+
+            {% endif %}
+
+
+            <button 
+            type="button" 
+            class="btn-close" 
+            data-bs-dismiss="alert">
+            </button>
+
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+{% endwith %}
+
+
+
+
+{% block content %}
+
+{% endblock %}
+
+
+
+</div>
+
+
+
+</body>
+
+</html>

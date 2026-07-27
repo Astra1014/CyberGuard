@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+
+{% block content %}
+
+
+<div class="login-container">
+
+    <div class="profile-card">
+
+
+        <div class="profile-header">
+
+            <div class="profile-icon">
+                👤
+            </div>
+
+            <h2>
+                My Profile
+            </h2>
+
+        </div>
+
+
+
+        <div class="profile-info">
+
+
+            <div class="profile-item">
+
+                <span>
+                    Full Name
+                </span>
+
+                <strong>
+                    {{ user.fullname }}
+                </strong>
+
+            </div>
+
+
+
+            <div class="profile-item">
+
+                <span>
+                    Email
+                </span>
+
+                <strong>
+                    {{ user.email }}
+                </strong>
+
+            </div>
+
+
+
+            <div class="profile-item">
+
+                <span>
+                    Role
+                </span>
+
+                <strong>
+                    {{ user.role }}
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="profile-actions">
+
+
+            <a href="{{ url_for('auth.edit_profile') }}"
+               class="btn btn-dark">
+
+                Edit Profile
+
+            </a>
+
+
+
+            <a href="{{ url_for('auth.change_password') }}"
+               class="btn btn-outline-dark">
+
+                Change Password
+
+            </a>
+
+
+        </div>
+
+
+
+        <a href="{{ url_for('auth.dashboard') }}"
+           class="back-link">
+
+            ← Back to Dashboard
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}

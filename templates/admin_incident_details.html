@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Incident Details - CyberGuard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body class="app-bg">
+
+
+<div class="container mt-4">
+
+
+<h1>
+    Incident Details
+</h1>
+
+
+<div class="card">
+
+
+<h2>
+    {{ incident.title }}
+</h2>
+
+
+<hr>
+
+
+<p>
+<strong>Category:</strong>
+{{ incident.category }}
+</p>
+
+
+<p>
+<strong>Severity:</strong>
+{{ incident.severity }}
+</p>
+
+
+<p>
+<strong>Status:</strong>
+{{ incident.status }}
+</p>
+
+
+<p>
+<strong>Reported By:</strong>
+{{ incident.reporter.fullname }}
+</p>
+
+
+<p>
+<strong>Email:</strong>
+{{ incident.reporter.email }}
+</p>
+
+
+<p>
+<strong>Date Reported:</strong>
+{{ incident.created_at }}
+</p>
+
+
+<hr>
+
+
+<h3>
+Description
+</h3>
+
+
+<p>
+{{ incident.description }}
+</p>
+
+
+
+<hr>
+
+
+<h3>
+Evidence
+</h3>
+
+
+{% if incident.evidence %}
+
+<a href="{{ url_for('uploaded_file', filename=incident.evidence) }}"
+target="_blank">
+
+    View Evidence
+
+</a>
+
+
+{% else %}
+
+<p>
+No evidence uploaded.
+</p>
+
+{% endif %}
+
+<hr>
+
+
+<h3>
+📝 Investigation Notes
+</h3>
+
+
+{% if notes %}
+
+
+{% for note in notes %}
+
+
+<div class="note-card">
+
+
+<p>
+{{ note.note }}
+</p>
+
+
+<small>
+Added by:
+{{ note.admin.fullname }}
+
+<br>
+
+{{ note.created_at.strftime('%d %b %Y %H:%M') }}
+
+</small>
+
+
+</div>
+
+
+{% endfor %}
+
+
+{% else %}
+
+
+<p>
+No investigation notes yet.
+</p>
+
+
+{% endif %}
+
+
+
+<hr>
+
+
+<h3>
+Add Investigation Note
+</h3>
+
+
+<form method="POST"
+action="{{ url_for('auth.add_incident_note', id=incident.id) }}">
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<textarea
+name="note"
+class="form-control"
+rows="4"
+placeholder="Enter investigation findings..."
+required></textarea>
+
+
+<br>
+
+
+<button class="btn btn-dark">
+
+Add Note
+
+</button>
+
+
+</form>
+
+<hr>
+
+
+<h3>
+Update Status
+</h3>
+
+
+<form method="POST"
+action="{{ url_for('auth.update_incident_status', id=incident.id) }}">
+
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+<select name="status"
+class="form-select">
+
+
+<option value="Open">
+Open
+</option>
+
+
+<option value="Investigating">
+Investigating
+</option>
+
+
+<option value="Resolved">
+Resolved
+</option>
+
+
+</select>
+
+
+<br>
+
+
+<button class="btn btn-dark">
+
+Update Status
+
+</button>
+
+
+</form>
+
+
+
+<br>
+
+<hr>
+
+<h3>Add Investigation Note</h3>
+
+<form method="POST" action="{{ url_for('auth.add_incident_note', id=incident.id) }}">
+
+    <textarea
+        name="note"
+        class="form-control"
+        rows="4"
+        placeholder="Write investigation note..."
+        required></textarea>
+
+    <br>
+
+    <button type="submit" class="btn btn-primary">
+        Save Note
+    </button>
+
+</form>
+
+<hr>
+
+<h3>Investigation Notes</h3>
+
+{% if notes %}
+
+    {% for note in notes %}
+
+        <div class="note-card">
+
+            <p>{{ note.note }}</p>
+
+            <small>
+                {{ note.created_at }}
+            </small>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+<p>No investigation notes yet.</p>
+
+{% endif %}
+
+<a href="{{ url_for('auth.admin') }}"
+class="btn btn-secondary">
+
+Back to Dashboard
+
+</a>
+
+
+</div>
+
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CyberGuard Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+
+<body class="app-bg">
+
+<div class="admin-container">
+
+<h1>CyberGuard Admin Dashboard</h1>
+
+<div class="dashboard-cards">
+
+    <div class="card">
+        <h3>Total Users</h3>
+        <p>{{ total_users }}</p>
+    </div>
+
+
+    <div class="card">
+        <h3>Total Incidents</h3>
+        <p>{{ total_incidents }}</p>
+    </div>
+
+
+    <div class="card">
+        <h3>Open</h3>
+        <p>{{ open_incidents }}</p>
+    </div>
+
+
+    <div class="card">
+        <h3>Investigating</h3>
+        <p>{{ investigating_incidents }}</p>
+    </div>
+
+
+    <div class="card">
+        <h3>Resolved</h3>
+        <p>{{ resolved_incidents }}</p>
+    </div>
+
+</div>
+
+<h2>Incident Severity</h2>
+
+<div class="dashboard-cards">
+
+    <div class="card">
+        <h3>Critical</h3>
+        <p>{{ critical_incidents }}</p>
+    </div>
+
+    <div class="card">
+        <h3>High</h3>
+        <p>{{ high_incidents }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Medium</h3>
+        <p>{{ medium_incidents }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Low</h3>
+        <p>{{ low_incidents }}</p>
+    </div>
+
+</div>
+
+<div class="dashboard-charts">
+
+
+    <div class="section-card">
+
+        <h3>
+            Incident Status Overview
+        </h3>
+
+        <canvas id="statusChart"></canvas>
+
+    </div>
+
+
+
+    <div class="section-card">
+
+        <h3>
+            Incident Severity Distribution
+        </h3>
+
+        <canvas id="severityChart"></canvas>
+
+    </div>
+
+
+</div>
+
+<hr>
+
+<h2>Incident Overview</h2>
+
+<p>
+Total Incidents:
+{{ total_incidents }}
+</p>
+
+<p>
+Open Incidents:
+{{ open_incidents }}
+</p>
+
+<p>
+Resolved Incidents:
+{{ resolved_incidents }}
+</p>
+
+
+<hr>
+
+
+<div class="section-card">
+
+<h2>Reported Incidents</h2>
+
+
+{% if incidents %}
+
+<div class="table-responsive">
+
+<table class="cyber-table">
+
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+<th>Title</th>
+<th>Category</th>
+<th>Severity</th>
+<th>Status</th>
+<th>Reporter</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+
+
+<tbody>
+
+
+{% for incident in incidents %}
+
+<tr>
+
+
+<td>
+#{{ incident.id }}
+</td>
+
+
+<td class="incident-title">
+
+{{ incident.title }}
+
+</td>
+
+
+<td>
+{{ incident.category }}
+</td>
+
+
+<td>
+
+{% if incident.severity == "Critical" %}
+
+<span class="severity-critical">
+🔴 Critical
+</span>
+
+
+{% elif incident.severity == "High" %}
+
+<span class="severity-high">
+🟠 High
+</span>
+
+
+{% elif incident.severity == "Medium" %}
+
+<span class="severity-medium">
+🟡 Medium
+</span>
+
+
+{% else %}
+
+<span class="severity-low">
+🟢 Low
+</span>
+
+
+{% endif %}
+
+
+</td>
+
+
+<td>
+{{ incident.status }}
+</td>
+
+
+<td>
+{{ incident.reporter.fullname }}
+</td>
+
+
+<td>
+
+<a href="{{ url_for('auth.admin_incident_details', id=incident.id) }}"
+class="btn btn-primary btn-sm">
+
+View
+
+</a>
+
+
+</td>
+
+
+</tr>
+
+
+{% endfor %}
+
+
+</tbody>
+
+
+</table>
+
+</div>
+
+
+{% else %}
+
+<p>No incidents found.</p>
+
+
+{% endif %}
+
+
+</div>
+
+
+
+<hr>
+
+
+<div class="section-card">
+
+
+<details>
+
+<summary class="audit-summary">
+    🔐 Security Audit Logs (Latest 10) ▼
+</summary>
+
+
+
+{% if logs %}
+
+
+<table class="cyber-table mt-3">
+
+
+<tr>
+
+<th>User</th>
+<th>Action</th>
+<th>Time</th>
+
+</tr>
+
+
+
+{% for log in logs %}
+
+
+<tr>
+
+<td>
+{{ log.user.fullname }}
+</td>
+
+
+<td>
+{{ log.action }}
+</td>
+
+
+<td>
+{{ log.timestamp }}
+</td>
+
+
+</tr>
+
+
+{% endfor %}
+
+
+</table>
+
+
+
+{% else %}
+
+<p>No audit logs available.</p>
+
+
+{% endif %}
+
+
+
+</details>
+
+
+</div>
+
+
+<br>
+
+<a href="{{ url_for('auth.logout') }}" class="btn btn-danger">
+    Logout
+</a>
+
+
+</div>
+<script id="dashboard-data" type="application/json">
+{
+    "status": {
+        "open": {{ open_incidents|default(0) }},
+        "investigating": {{ investigating_incidents|default(0) }},
+        "resolved": {{ resolved_incidents|default(0) }}
+    },
+    "severity": {
+        "critical": {{ critical_incidents|default(0) }},
+        "high": {{ high_incidents|default(0) }},
+        "medium": {{ medium_incidents|default(0) }},
+        "low": {{ low_incidents|default(0) }}
+    }
+}
+</script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+
+    const dashboardData = JSON.parse(
+        document.getElementById("dashboard-data").textContent
+    );
+
+
+    new Chart(
+        document.getElementById("statusChart"),
+        {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Open",
+                    "Investigating",
+                    "Resolved"
+                ],
+
+                datasets: [{
+                    label: "Incident Status",
+
+                    data: [
+                        dashboardData.status.open,
+                        dashboardData.status.investigating,
+                        dashboardData.status.resolved
+                    ]
+                }]
+            }
+        }
+    );
+
+
+
+    new Chart(
+        document.getElementById("severityChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: [
+                    "Critical",
+                    "High",
+                    "Medium",
+                    "Low"
+                ],
+
+                datasets: [{
+                    label: "Incidents",
+
+                    data: [
+                        dashboardData.severity.critical,
+                        dashboardData.severity.high,
+                        dashboardData.severity.medium,
+                        dashboardData.severity.low
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        }
+    );
+
+
+});
+
+</script>
+</body>
+
+</html>
